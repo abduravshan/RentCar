@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}To'lov{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .booking-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+    .booking-summary h2 {
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+
+    .payment-form {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-icon {
+        font-size: 2rem;
+        margin-bottom: 20px;
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 15px;
+    }
+
+    @media (max-width: 600px) {
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .secure-badge {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+        color: #666;
+    }
+
+    .secure-badge::before {
+        content: "🔒";
+        font-size: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-container">
+    <h1 style="text-align: center; color: #667eea; margin-bottom: 30px;">To'lov Sahifasi</h1>
+
+    <div class="booking-summary">
+        <h2>Booking Xulosasi</h2>
+        <div class="summary-row">
+            <span>Mashina:</span>
+            <span>{{ booking.car.name }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Boshlanish:</span>
+            <span>{{ booking.date_from|date:"d M, Y" }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Tugash:</span>
+            <span>{{ booking.date_to|date:"d M, Y" }}</span>
+        </div>
+        <div class="summary-row">
+            <span>Jami to'lov:</span>
+            <span>{{ booking.total }} UZS</span>
+        </div>
+    </div>
+
+    <div class="payment-form">
+        <div class="card-icon">💳</div>
+        <h2 style="margin-bottom: 25px;">Karta Ma'lumotlari</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_card_number">Karta Raqami</label>
+                {{ form.card_number }}
+                {% if form.card_number.errors %}
+                    <div style="color: #dc3545; margin-top: 5px;">
+                        {{ form.card_number.errors }}
+                    </div>
+                {% endif %}
+                <small style="color: #999;">16 raqamli karta raqamini kiriting</small>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_card_expiry">Amal Qilish Muddati</label>
+                    {{ form.card_expiry }}
+                    {% if form.card_expiry.errors %}
+                        <div style="color: #dc3545; margin-top: 5px;">
+                            {{ form.card_expiry.errors }}
+                        </div>
+                    {% endif %}
+                    <small style="color: #999;">MM/YY formatida</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_card_cvc">CVC</label>
+                    {{ form.card_cvc }}
+                    {% if form.card_cvc.errors %}
+                        <div style="color: #dc3545; margin-top: 5px;">
+                            {{ form.card_cvc.errors }}
+                        </div>
+                    {% endif %}
+                    <small style="color: #999;">3 raqam</small>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_amount">To'lov Miqdori (UZS)</label>
+                {{ form.amount }}
+                {% if form.amount.errors %}
+                    <div style="color: #dc3545; margin-top: 5px;">
+                        {{ form.amount.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="secure-badge">
+                <div>
+                    <strong>Xavfsiz To'lov</strong>
+                    <div style="font-size: 0.9rem; margin-top: 5px;">
+                        Barcha to'lovlar xavfsiz tarzda amalga oshiriladi
+                    </div>
+                </div>
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error" style="margin-top: 20px;">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div style="display: flex; gap: 10px; margin-top: 30px;">
+                <button type="submit" class="btn" style="flex: 1;">
+                    To'lovni Tasdiqlash
+                </button>
+                <a href="{% url 'booking_list' %}" class="btn btn-secondary" style="flex: 1; text-align: center;">
+                    Bekor Qilish
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px; color: #999; font-size: 0.9rem;">
+        <p>Bu demo to'lov sahifasi. Haqiqiy to'lov amalga oshirilmaydi.</p>
+    </div>
+</div>
+
+<script>
+    // Auto-format card number
+    const cardNumberInput = document.getElementById('id_card_number');
+    if (cardNumberInput) {
+        cardNumberInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s/g, '');
+            if (value.length > 16) value = value.slice(0, 16);
+            e.target.value = value;
+        });
+    }
+
+    // Auto-format expiry
+    const expiryInput = document.getElementById('id_card_expiry');
+    if (expiryInput) {
+        expiryInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            }
+            e.target.value = value;
+        });
+    }
+
+    // Limit CVC to 3 digits
+    const cvcInput = document.getElementById('id_card_cvc');
+    if (cvcInput) {
+        cvcInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            e.target.value = value.slice(0, 3);
+        });
+    }
+</script>
+{% endblock %}

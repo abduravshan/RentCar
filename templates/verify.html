@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Email Tasdiqlash{% endblock %}
+
+{% block extra_css %}
+<style>
+    .verify-container {
+        max-width: 500px;
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .verify-icon {
+        font-size: 5rem;
+        margin-bottom: 20px;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+    }
+
+    .code-input {
+        text-align: center;
+        font-size: 2rem;
+        letter-spacing: 0.5rem;
+        font-weight: bold;
+        padding: 20px;
+    }
+
+    .instructions {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 30px 0;
+        text-align: left;
+    }
+
+    .instructions ul {
+        margin: 15px 0 0 20px;
+        color: #666;
+    }
+
+    .instructions li {
+        margin-bottom: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="verify-container">
+    <div class="verify-icon">📬</div>
+
+    <h1 style="color: #667eea; margin-bottom: 15px;">Email Tasdiqlash</h1>
+    <p style="color: #666; font-size: 1.1rem; margin-bottom: 30px;">
+        <strong>{{ request.session.email }}</strong> manziliga yuborilgan 6 raqamli kodni kiriting
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <input
+                type="text"
+                name="code"
+                id="id_code"
+                class="code-input"
+                placeholder="000000"
+                maxlength="6"
+                pattern="\d{6}"
+                required
+                autofocus
+            >
+            {% if form.code.errors %}
+                <div style="color: #dc3545; margin-top: 10px;">
+                    {{ form.code.errors }}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="alert alert-error" style="margin-top: 15px;">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 20px; font-size: 1.1rem;">
+            ✓ Tasdiqlash
+        </button>
+    </form>
+
+    <div class="instructions">
+        <h3 style="color: #333; margin-bottom: 15px;">📝 Qanday qilib tasdiqlash kerak?</h3>
+        <ul>
+            <li>Email manzilingizni tekshiring (Inbox yoki Spam)</li>
+            <li>6 raqamli tasdiqlash kodini toping</li>
+            <li>Kodni yuqoridagi maydonga kiriting</li>
+            <li>Tasdiqlash tugmasini bosing</li>
+        </ul>
+    </div>
+
+    <p style="color: #999; margin-top: 20px;">
+        Email kelmadimi?
+        <a href="{% url 'register' %}" style="color: #667eea; text-decoration: none; font-weight: bold;">
+            Qaytadan yuborish
+        </a>
+    </p>
+</div>
+
+<script>
+    // Auto-format code input (only digits)
+    const codeInput = document.getElementById('id_code');
+    codeInput.addEventListener('input', function(e) {
+        this.value = this.value.replace(/\D/g, '').slice(0, 6);
+    });
+
+    // Auto-submit when 6 digits entered
+    codeInput.addEventListener('input', function(e) {
+        if (this.value.length === 6) {
+            this.form.submit();
+        }
+    });
+</script>
+{% endblock %}
